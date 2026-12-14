@@ -5,37 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NOIR Lab · Neuro-Oncology Imaging Research &amp; AI · Columbia University</title>
   <meta name="description" content="NOIR — Neuro-Oncology Imaging Research and AI group, Department of Radiology, Columbia University Irving Medical Center.">
+  <meta property="og:title" content="NOIR Lab · Columbia University">
+  <meta property="og:description" content="Neuro-Oncology Imaging Research & AI — Department of Radiology, Columbia University Irving Medical Center.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Cg stroke='%23fff' stroke-width='2.5' fill='none'%3E%3Cpath d='M32 4v56M4 32h56M12 12l40 40M52 12L12 52'/%3E%3Cpolygon points='32,14 45,19 50,32 45,45 32,50 19,45 14,32 19,19'/%3E%3Cpolygon points='32,23 38,26 41,32 38,38 32,41 26,38 23,32 26,26'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Cg stroke='%23fff' stroke-width='2.5' fill='none'%3E%3Cpath d='M32 4v56M4 32h56M12 12l40 40M52 12L12 52'/%3E%3Cpolygon points='32,14 45,19 50,32 45,45 32,50 19,45 14,32 19,19'/%3E%3Cpolygon points='32,23 38,26 41,32 38,38 32,41 26,38 23,32 26,26'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4' fill='%23c8102e'/%3E%3C/svg%3E">
 </head>
 <body>
+  <!-- intro shutter -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-half top"></div><div class="intro-half bottom"></div>
+    <div class="intro-word">NOIR</div>
+  </div>
+
   <div class="grain" aria-hidden="true"></div>
-  <div class="rain" aria-hidden="true"></div>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="progress" aria-hidden="true"></div>
 
   <header class="masthead">
-    <a class="brand" href="#home" data-tab="home">
+    <a class="brand" href="#home">
       <svg class="brand-web" viewBox="0 0 64 64" aria-hidden="true">
         <g stroke="currentColor" stroke-width="2" fill="none">
           <path d="M32 2v60M2 32h60M10 10l44 44M54 10L10 54"/>
           <polygon points="32,12 46,18 52,32 46,46 32,52 18,46 12,32 18,18"/>
           <polygon points="32,22 39,25 42,32 39,39 32,42 25,39 22,32 25,25"/>
         </g>
+        <circle cx="32" cy="32" r="3.5" fill="var(--accent)"/>
       </svg>
       <span class="brand-text">
         <span class="brand-name">NOIR</span>
         <span class="brand-sub">Neuro-Oncology Imaging Research &amp; AI</span>
       </span>
     </a>
-    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="tabs" role="tablist">
-      <a href="#home" data-tab="home" role="tab">Home</a>
-      <a href="#people" data-tab="people" role="tab">People</a>
-      <a href="#publications" data-tab="publications" role="tab">Publications</a>
-      <a href="#activities" data-tab="activities" role="tab">Activities</a>
-      <a href="#funding" data-tab="funding" role="tab">Funding</a>
+      <a href="#home" data-tab="home" role="tab"><b>01</b>Home</a>
+      <a href="#people" data-tab="people" role="tab"><b>02</b>People</a>
+      <a href="#publications" data-tab="publications" role="tab"><b>03</b>Publications</a>
+      <a href="#activities" data-tab="activities" role="tab"><b>04</b>Activities</a>
+      <a href="#funding" data-tab="funding" role="tab"><b>05</b>Funding</a>
+      <span class="tab-ink" aria-hidden="true"></span>
     </nav>
   </header>
 
@@ -43,108 +54,141 @@
     <!-- HOME -->
     <section id="home" class="panel" role="tabpanel">
       <div class="hero">
-        <svg class="hero-web" viewBox="0 0 400 400" aria-hidden="true">
-          <g stroke="currentColor" fill="none" stroke-width="1.2">
-            <path d="M0 0L400 400M0 0L400 160M0 0L160 400M0 0L400 0M0 0L0 400M0 0L400 280M0 0L280 400"/>
-            <path d="M60 0 Q48 26 0 60"/>
-            <path d="M120 0 Q100 30 104 72 Q60 70 26 100 Q30 60 0 120"/>
-            <path d="M190 0 Q160 50 168 104 Q150 140 154 166 Q110 150 104 168 Q70 156 50 186 Q40 150 0 190"/>
-            <path d="M270 0 Q230 70 240 150 Q215 200 224 236 Q170 220 160 250 Q110 240 80 280 Q60 230 0 270"/>
-            <path d="M350 0 Q300 90 312 196 Q280 260 292 312 Q220 300 210 340 Q150 330 110 380 Q80 300 0 350"/>
-          </g>
-          <g class="spider">
-            <line x1="330" y1="0" x2="330" y2="250" stroke="currentColor" stroke-width="1"/>
-            <ellipse cx="330" cy="262" rx="7" ry="10" fill="currentColor"/>
-            <circle cx="330" cy="249" r="5" fill="currentColor"/>
-            <path d="M323 258l-14-10m14 16l-16-2m16 8l-14 10m-2-26l-10-12M337 258l14-10m-14 16l16-2m-16 8l14 10m2-26l10-12" stroke="currentColor" stroke-width="1.6"/>
-          </g>
-        </svg>
-
-        <p class="kicker">Columbia University Irving Medical Center · Department of Radiology</p>
-        <h1 class="title">N<span>.</span>O<span>.</span>I<span>.</span>R<span>.</span></h1>
-        <p class="title-sub">Neuro-Oncology Imaging Research &amp; AI</p>
-        <p class="tagline">“The brain keeps its secrets in the shadows.<br>We build the machines that read them.”</p>
-        <div class="hero-cta">
-          <a class="btn" href="#people" data-tab="people">Meet the crew</a>
-          <a class="btn ghost" href="#publications" data-tab="publications">Read the files</a>
+        <canvas id="web" aria-hidden="true"></canvas>
+        <div class="flashlight" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <p class="kicker"><span class="dot"></span>Columbia University Irving Medical Center · Department of Radiology</p>
+          <h1 class="title" data-text="NOIR">N<i>.</i>O<i>.</i>I<i>.</i>R<i>.</i></h1>
+          <p class="title-sub">Neuro-Oncology Imaging Research &amp; AI</p>
+          <p class="tagline"><span id="typed"></span><span class="caret">▌</span></p>
+          <div class="hero-cta">
+            <a class="btn" href="#people">Meet the crew <span>→</span></a>
+            <a class="btn ghost" href="#publications">Read the files</a>
+          </div>
         </div>
+        <div class="scroll-hint" aria-hidden="true">scroll<span></span></div>
       </div>
 
-      <div class="case-file">
+      <div class="stats reveal">
+        <div class="stat"><span class="num" data-count="pubs">0</span><span class="lbl">Publications on file</span></div>
+        <div class="stat"><span class="num" data-count="cites">0</span><span class="lbl">Citations</span></div>
+        <div class="stat"><span class="num" data-count="people">0</span><span class="lbl">Investigators</span></div>
+        <div class="stat"><span class="num" data-count="years">0</span><span class="lbl">Years of casework</span></div>
+      </div>
+
+      <div class="case-file reveal">
         <div class="stamp">Case File №&nbsp;001</div>
-        <h2>The Mission</h2>
+        <p class="cf-label">Subject: The Mission</p>
+        <h2>We read what the brain hides in the shadows.</h2>
         <p>
           NOIR is a research group in the Department of Radiology at Columbia University Irving Medical Center.
-          We develop artificial intelligence and quantitative imaging methods for brain tumors — turning MRI,
-          PET and clinical data into tools that help clinicians detect, characterize, and track disease, and
-          that help patients get the right treatment sooner.
+          We build artificial intelligence and quantitative imaging methods for brain tumors — turning MRI, PET
+          and clinical data into tools that help clinicians detect, characterize and follow disease, and help
+          patients reach the right treatment sooner.
         </p>
+        <svg class="paperclip" viewBox="0 0 40 100" aria-hidden="true"><path d="M28 18v52a10 10 0 0 1-20 0V14a14 14 0 0 1 28 0v60" fill="none" stroke="#777" stroke-width="3"/></svg>
       </div>
 
-      <h2 class="section-title">Lines of Investigation</h2>
+      <h2 class="section-title reveal">Lines of Investigation</h2>
       <div class="grid cards">
-        <article class="card">
+        <article class="card reveal tilt">
           <span class="card-no">I</span>
+          <div class="card-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M14 24c4-8 16-8 20 0M14 24c4 8 16 8 20 0"/><circle cx="24" cy="24" r="4"/></svg></div>
           <h3>Tumor Segmentation &amp; Detection</h3>
-          <p>Deep-learning models that delineate gliomas, metastases and meningiomas across multi-parametric MRI.</p>
+          <p>Deep-learning models that delineate gliomas, metastases and other CNS tumors across multi-parametric MRI.</p>
         </article>
-        <article class="card">
+        <article class="card reveal tilt">
           <span class="card-no">II</span>
-          <h3>Radiogenomics</h3>
-          <p>Linking imaging phenotypes to molecular markers such as IDH, MGMT and 1p/19q status, non-invasively.</p>
+          <div class="card-icon"><svg viewBox="0 0 48 48"><path d="M16 6c0 12 16 12 16 24S16 30 16 42M32 6c0 12-16 12-16 24s16 0 16 12"/><path d="M18 12h12M18 36h12M20 24h8"/></svg></div>
+          <h3>Radiomics &amp; Radiogenomics</h3>
+          <p>Linking imaging phenotypes to molecular markers — IDH, MGMT, 1p/19q — under the WHO CNS-5 classification.</p>
         </article>
-        <article class="card">
+        <article class="card reveal tilt">
           <span class="card-no">III</span>
+          <div class="card-icon"><svg viewBox="0 0 48 48"><path d="M6 38l10-12 8 6 10-16 8 8"/><path d="M6 6v36h36"/></svg></div>
           <h3>Treatment Response</h3>
-          <p>Distinguishing true progression from pseudo-progression and radiation necrosis over longitudinal scans.</p>
+          <p>Separating true progression from pseudo-progression and radiation necrosis across longitudinal MRI and PET.</p>
         </article>
-        <article class="card">
+        <article class="card reveal tilt">
           <span class="card-no">IV</span>
-          <h3>Trustworthy Clinical AI</h3>
-          <p>Robust, explainable, and fair models that generalize across scanners and sites — and fit radiology workflows.</p>
+          <div class="card-icon"><svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="2"/><path d="M8 20h32M20 8v32"/><circle cx="30" cy="30" r="4"/></svg></div>
+          <h3>Generative &amp; Foundation Models</h3>
+          <p>Diffusion and flow-matching models for MRI synthesis, digital twins, and robust neuro-oncology foundation models.</p>
         </article>
       </div>
 
-      <div class="contact">
-        <h2 class="section-title">Find Us</h2>
-        <p>Department of Radiology<br>Columbia University Irving Medical Center<br>New York, NY</p>
-        <p class="muted">Interested in joining or collaborating? Get in touch with the lab.</p>
+      <div class="contact reveal">
+        <div>
+          <h2 class="section-title">Find Us</h2>
+          <p class="addr">Department of Radiology<br>Columbia University Irving Medical Center<br>New York, NY</p>
+        </div>
+        <div class="contact-note">
+          <p>Interested in joining or collaborating?</p>
+          <p class="muted">We welcome students, clinicians and engineers who want to work at the intersection of neuro-oncology, imaging and AI.</p>
+          <a class="btn small" href="#people">Contact the team →</a>
+        </div>
       </div>
     </section>
 
     <!-- PEOPLE -->
     <section id="people" class="panel" role="tabpanel" hidden>
-      <h2 class="page-title">People</h2>
-      <p class="page-lede">The investigators behind the case files.</p>
+      <header class="page-head">
+        <p class="page-no">02 / The Crew</p>
+        <h2 class="page-title">People</h2>
+        <p class="page-lede">The investigators behind the case files. Click a dossier to open it.</p>
+      </header>
       <div id="people-list"></div>
     </section>
 
     <!-- PUBLICATIONS -->
     <section id="publications" class="panel" role="tabpanel" hidden>
-      <h2 class="page-title">Publications</h2>
-      <p class="page-lede">Evidence on the record.</p>
+      <header class="page-head">
+        <p class="page-no">03 / The Evidence</p>
+        <h2 class="page-title">Publications</h2>
+        <p class="page-lede">Papers, preprints and abstracts on the record.</p>
+      </header>
+      <div class="pub-chart" id="pub-chart" aria-label="Publications per year"></div>
       <div class="toolbar">
-        <input id="pub-search" type="search" placeholder="Search title, author, venue…" aria-label="Search publications">
+        <div class="search"><input id="pub-search" type="search" placeholder="Search title, author, venue…" aria-label="Search publications"><kbd>/</kbd></div>
+        <div class="chips" id="pub-types"></div>
+        <select id="pub-sort" aria-label="Sort publications">
+          <option value="year">Newest first</option>
+          <option value="cites">Most cited</option>
+        </select>
       </div>
+      <p class="result-count" id="pub-count"></p>
       <div id="pub-list"></div>
     </section>
 
     <!-- ACTIVITIES -->
     <section id="activities" class="panel" role="tabpanel" hidden>
-      <h2 class="page-title">Activities</h2>
-      <p class="page-lede">Late editions: talks, awards, conferences and lab news.</p>
+      <header class="page-head">
+        <p class="page-no">04 / Late Edition</p>
+        <h2 class="page-title">Activities</h2>
+        <p class="page-lede">News, releases, talks and lab events.</p>
+      </header>
       <div id="activity-list" class="timeline"></div>
     </section>
 
     <!-- FUNDING -->
     <section id="funding" class="panel" role="tabpanel" hidden>
-      <h2 class="page-title">Funding</h2>
-      <p class="page-lede">With gratitude to the agencies and foundations that support our work.</p>
+      <header class="page-head">
+        <p class="page-no">05 / The Backers</p>
+        <h2 class="page-title">Funding</h2>
+        <p class="page-lede">With gratitude to the agencies and foundations that support our work.</p>
+      </header>
       <div id="funding-list" class="grid"></div>
     </section>
   </main>
 
+  <!-- dossier modal -->
+  <dialog id="dossier" class="dossier">
+    <button class="close" aria-label="Close">×</button>
+    <div id="dossier-body"></div>
+  </dialog>
+
   <footer class="footer">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="2" fill="none"><path d="M32 2v60M2 32h60M10 10l44 44M54 10L10 54"/><polygon points="32,12 46,18 52,32 46,46 32,52 18,46 12,32 18,18"/></g></svg>
     <p>© <span id="year"></span> NOIR Lab · Department of Radiology · Columbia University Irving Medical Center</p>
   </footer>
 
