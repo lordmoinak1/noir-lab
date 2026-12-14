@@ -90,25 +90,36 @@
     let drops = [];
     const size = () => {
       c.width = innerWidth; c.height = innerHeight;
-      drops = Array.from({ length: Math.floor(innerWidth / 9) }, () => ({
+      drops = Array.from({ length: Math.floor(innerWidth / 24) }, () => ({
         x: Math.random() * innerWidth, y: Math.random() * innerHeight,
         l: 8 + Math.random() * 18, v: 6 + Math.random() * 8,
       }));
     };
     size(); addEventListener("resize", size);
     if (reduced) return;
-    (function tick() {
+    let on = true, skip = false;
+    const heroEl = $(".hero");
+    if ("IntersectionObserver" in window) new IntersectionObserver((e) => {
+      const was = on; on = e[0].isIntersecting;
+      if (!on) x.clearRect(0, 0, c.width, c.height);
+      if (on && !was) requestAnimationFrame(tick);
+    }).observe(heroEl);
+    function tick() {
+      if (!on || $("#home").hidden) { x.clearRect(0, 0, c.width, c.height); on = false; return; }
+      requestAnimationFrame(tick);
+      if ((skip = !skip)) return; // ~30 fps is plenty for rain
       x.clearRect(0, 0, c.width, c.height);
       x.strokeStyle = "rgba(220,220,230,.10)"; x.lineWidth = 1;
       x.beginPath();
       for (const d of drops) {
         x.moveTo(d.x, d.y); x.lineTo(d.x - d.l * 0.2, d.y + d.l);
-        d.y += d.v; d.x -= d.v * 0.2;
+        d.y += d.v * 2; d.x -= d.v * 0.4;
         if (d.y > c.height) { d.y = -20; d.x = Math.random() * (c.width + 200); }
       }
       x.stroke();
-      requestAnimationFrame(tick);
-    })();
+    }
+    addEventListener("hashchange", () => { if (location.hash.slice(1) === "home" || !location.hash) { if (!on) { on = true; requestAnimationFrame(tick); } } });
+    requestAnimationFrame(tick);
   })();
 
   /* ================= interactive brain connectome (hero) ================= */
@@ -166,8 +177,9 @@
           .sort((p, q) => p[1] - q[1]).slice(0, 3).forEach(([b, d]) => {
             const k = a.id < b.id ? a.id + "-" + b.id : b.id + "-" + a.id;
             if (seen.has(k) || d > S * 0.32) return; seen.add(k);
-            edges.push({ a, b, bend: rand(-0.35, 0.35) });
-            a.nb.push(b); b.nb.push(a);
+            const e = { a, b, bend: rand(-0.35, 0.35) };
+            edges.push(e);
+            a.nb.push({ n: b, e }); b.nb.push({ n: a, e });
           });
       });
       // a few long-range white-matter tracts (tractography-like arcs)
@@ -190,7 +202,8 @@
     function fire(n, depth) {
       n.e = 1;
       if (depth <= 0) return;
-      n.nb.forEach((m) => pulses.push({ from: n, to: m, t: 0, v: rand(0.025, 0.045), depth: depth - 1 }));
+      if (pulses.length > 140) return;
+      n.nb.forEach(({ n: m, e }) => pulses.push({ from: n, to: m, e, t: 0, v: rand(0.025, 0.045), depth: depth - 1 }));
     }
     hero.addEventListener("click", (e) => {
       const b = hero.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
@@ -252,27 +265,29 @@
       x.fillStyle = "#c9f3ff";
       pulses = pulses.filter((p) => {
         p.t += p.v;
-        const e = edges.find((k) => (k.a === p.from && k.b === p.to) || (k.b === p.from && k.a === p.to));
-        if (!e) return false;
-        const fwd = e.a === p.from, q = ctrl(e);
+        const e = p.e, fwd = e.a === p.from, q = ctrl(e);
         const [px, py] = qpt(e.a, q, e.b, fwd ? p.t : 1 - p.t);
-        x.shadowColor = "#5fd8ff"; x.shadowBlur = 12;
-        x.beginPath(); x.arc(px, py, 2.2, 0, 7); x.fill();
-        x.shadowBlur = 0;
+        x.globalAlpha = 0.25; x.beginPath(); x.arc(px, py, 5, 0, 7); x.fill();
+        x.globalAlpha = 1; x.beginPath(); x.arc(px, py, 2.2, 0, 7); x.fill();
         if (p.t >= 1) { if (p.to.e < 0.5) fire(p.to, p.depth); else p.to.e = 1; return false; }
         return true;
       });
-      if (pulses.length > 400) pulses.splice(0, pulses.length - 400);
+      if (pulses.length > 160) pulses.splice(0, pulses.length - 160);
       // neuron somata
       for (const n of nodes) {
         const g = glow(n.x, n.y);
         x.fillStyle = n.e > 0.2 ? `rgba(143,227,255,${0.55 + n.e * 0.45})` : `rgba(242,205,140,${0.35 + g * 0.65})`;
         x.beginPath(); x.arc(n.x, n.y, n.r + n.e * 2.5 + g * 1.2, 0, 7); x.fill();
       }
-      if (!$("#home").hidden && !reduced) requestAnimationFrame(frame);
-      else setTimeout(() => requestAnimationFrame(frame), 300);
+      running = !$("#home").hidden && visible && !reduced && !document.hidden;
+      if (running) requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    let running = false, visible = true;
+    const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+    if ("IntersectionObserver" in window) new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) wake(); }).observe(hero);
+    addEventListener("hashchange", () => setTimeout(wake, 50));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+    wake();
   })();
 
   /* ================= typewriter ================= */

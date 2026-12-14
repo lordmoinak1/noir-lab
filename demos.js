@@ -8,89 +8,56 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DPR = Math.min(devicePixelRatio || 1, 2);
 
-  /* ---------------- synthetic brain MRI phantom ----------------
-     labels: 0 bg, 1 skull/scalp, 2 CSF, 3 grey matter, 4 white matter,
-             5 edema, 6 enhancing tumor, 7 necrotic core            */
+  /* ---------------- synthetic brain MRI (pre-rendered) ----------------
+     Images are generated offline by tools/mri-phantom.js and loaded on demand.
+     Label map: grey value / 32 → 0 bg, 1 skull/scalp, 2 CSF, 3 grey matter,
+                4 white matter, 5 edema, 6 enhancing tumor, 7 necrotic core */
   const N = 256;
   const L = new Uint8Array(N * N);
-  (function buildLabels() {
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const u = (x / (N - 1)) * 2 - 1, v = (y / (N - 1)) * 2 - 1, i = y * N + x;
-      if ((u / 0.8) ** 2 + (v / 0.94) ** 2 > 1) { L[i] = 0; continue; }
-      const a = Math.atan2(v, u), rip = 1 + 0.018 * Math.sin(a * 22) + 0.01 * Math.sin(a * 9);
-      const br = ((u / 0.72) ** 2 + (v / 0.86) ** 2) / (rip * rip);
-      if (br > 1) { L[i] = 1; continue; }
-      // tumour (right hemisphere of the image)
-      const tu = u - 0.34, tv = v + 0.2, tr = Math.hypot(tu, tv), ta = Math.atan2(tv, tu);
-      if (tr < 0.085 * (1 + 0.14 * Math.sin(ta * 4 + 0.5))) { L[i] = 7; continue; }
-      if (tr < 0.165 * (1 + 0.1 * Math.sin(ta * 5) + 0.05 * Math.sin(ta * 9))) { L[i] = 6; continue; }
-      if (tr < 0.31 * (1 + 0.16 * Math.sin(ta * 3 + 1) + 0.08 * Math.sin(ta * 7)) && br < 0.95) { L[i] = 5; continue; }
-      // lateral ventricles
-      let vent = false;
-      for (const s of [-1, 1]) {
-        const cu = u - s * 0.1, cv = v + 0.02, c = Math.cos(s * 0.28), sn = Math.sin(s * 0.28);
-        const ru = cu * c + cv * sn, rv = -cu * sn + cv * c;
-        if ((ru / 0.055) ** 2 + (rv / 0.24) ** 2 < 1) vent = true;
-      }
-      if (vent || (Math.abs(u) < 0.01 && Math.abs(v) > 0.45)) { L[i] = 2; continue; }
-      // cortex with sulci
-      const d = 1 - Math.sqrt(br), fold = Math.sin(a * 26 + Math.sin(a * 5) * 2);
-      if (d < 0.05 && fold > 0.9) { L[i] = 2; continue; }
-      L[i] = d < 0.055 + 0.035 * (0.5 + 0.5 * fold) ? 3 : 4;
-    }
-  })();
-
-  const CONTRASTS = {
-    "T1c":   [0, 0.82, 0.12, 0.45, 0.62, 0.36, 0.96, 0.14],
-    "T2":    [0, 0.30, 0.95, 0.60, 0.40, 0.84, 0.62, 0.90],
-    "FLAIR": [0, 0.34, 0.07, 0.55, 0.44, 0.93, 0.70, 0.30],
-  };
-  // fixed noise field so images are stable
-  const NOISE = new Float32Array(N * N);
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < N * N; i++) NOISE[i] = (rnd() + rnd() + rnd()) / 1.5 - 1;
-
-  const cache = {};
-  function intensity(contrast) {
-    if (cache[contrast]) return cache[contrast];
-    const k = CONTRASTS[contrast], raw = new Float32Array(N * N), out = new Float32Array(N * N);
-    for (let i = 0; i < N * N; i++) raw[i] = k[L[i]] + (L[i] ? NOISE[i] * 0.035 : 0);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { // light blur
-      let s = 0, n = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const yy = y + dy, xx = x + dx;
-        if (yy >= 0 && yy < N && xx >= 0 && xx < N) { s += raw[yy * N + xx]; n++; }
-      }
-      out[y * N + x] = s / n;
-    }
-    return (cache[contrast] = out);
+  const IMG = {};
+  const loadImg = (src) => new Promise((res) => { const i = new Image(); i.decoding = "async"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  let assets = null;
+  const onReady = [];
+  function getAssets() {
+    if (assets) return assets;
+    assets = Promise.all(["img/mri-t1c.jpg", "img/mri-t2.jpg", "img/mri-flair.jpg", "img/mri-seg.png", "img/mri-labels.png"].map(loadImg))
+      .then(([t1c, t2, flair, seg, lab]) => {
+        Object.assign(IMG, { T1c: t1c, T2: t2, FLAIR: flair, seg });
+        if (lab) {
+          const c = document.createElement("canvas"); c.width = c.height = N;
+          const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(lab, 0, 0);
+          const d = x.getImageData(0, 0, N, N).data;
+          for (let i = 0; i < N * N; i++) L[i] = Math.min(7, Math.round(d[i * 4] / 32));
+        }
+        onReady.forEach((f) => f());
+      });
+    return assets;
   }
-  function toCanvas(arr, mixNoise = 0) {
-    const c = document.createElement("canvas"); c.width = c.height = N;
-    const x = c.getContext("2d"), im = x.createImageData(N, N);
+  // start loading when the demos come near the viewport
+  const demosEl = $(".demos");
+  if (demosEl && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { getAssets(); io.disconnect(); } }, { rootMargin: "600px" });
+    io.observe(demosEl);
+  } else getAssets();
+
+  // random noise image for the diffusion demo (cheap to make on the fly)
+  let noiseCanvas = null;
+  function getNoise() {
+    if (noiseCanvas) return noiseCanvas;
+    noiseCanvas = document.createElement("canvas"); noiseCanvas.width = noiseCanvas.height = N;
+    const x = noiseCanvas.getContext("2d"), im = x.createImageData(N, N);
     for (let i = 0; i < N * N; i++) {
-      let g = arr[i];
-      if (mixNoise) g = g * (1 - mixNoise) + (0.45 + NOISE[(i * 7919) % (N * N)] * 0.4) * mixNoise;
-      const val = Math.max(0, Math.min(255, g * 255));
-      im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = val; im.data[i * 4 + 3] = 255;
+      const g = 107 + (Math.random() + Math.random() + Math.random() - 1.5) * 120;
+      im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = g; im.data[i * 4 + 3] = 255;
     }
     x.putImageData(im, 0, 0);
-    return c;
+    return noiseCanvas;
   }
+
   const SEG_COL = { 5: [61, 220, 132], 6: [255, 210, 63], 7: [255, 77, 77] };
   const SEG_NAME = { 5: "Peritumoral edema", 6: "Enhancing tumor", 7: "Necrotic core" };
   const TISSUE_NAME = { 0: "Background", 1: "Skull and scalp", 2: "Cerebrospinal fluid", 3: "Grey matter", 4: "White matter" };
-  const segCanvas = (function () {
-    const c = document.createElement("canvas"); c.width = c.height = N;
-    const x = c.getContext("2d"), im = x.createImageData(N, N);
-    for (let i = 0; i < N * N; i++) {
-      const col = SEG_COL[L[i]]; if (!col) continue;
-      im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 150;
-    }
-    x.putImageData(im, 0, 0);
-    return c;
-  })();
+
 
   // fit a square image inside a canvas
   function fitCanvas(cv) {
@@ -107,7 +74,7 @@
   (function seg() {
     const cv = $("#seg-canvas"); if (!cv) return;
     const read = $("#seg-read"), hint = $("#seg-hint"), full = $("#seg-full");
-    const base = toCanvas(intensity("T1c"));
+    let base = null;
     const micro = "data:image/svg+xml," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#000" stroke-width="4.5"><path d="M13 3l6 3.5-4.5 8.5-6-3.5z"/><path d="M9.5 13l-3 5.5"/><path d="M19.5 9.5c4.5 2.5 6 8.5 3 13"/><path d="M11 22.5h11M8 28.5h17M16.5 22.5v6"/></g><g stroke="#f2b33d" stroke-width="2"><path d="M13 3l6 3.5-4.5 8.5-6-3.5z"/><path d="M9.5 13l-3 5.5"/><path d="M19.5 9.5c4.5 2.5 6 8.5 3 13"/><path d="M11 22.5h11M8 28.5h17M16.5 22.5v6"/></g></g><circle cx="6" cy="19.5" r="1.8" fill="#8fe3ff"/></svg>`);
     cv.style.cursor = `url("${micro}") 6 20, crosshair`;
@@ -117,9 +84,10 @@
       const f = fitCanvas(cv); if (!f) return;
       const { ctx, w, h, s, ox, oy } = f;
       ctx.clearRect(0, 0, w, h);
+      if (!base) { if (!IMG.T1c) { ctx.fillStyle = "#5a4a3a"; ctx.font = "12px 'IBM Plex Mono', monospace"; ctx.fillText("Loading scan…", w / 2 - 44, h / 2); return; } base = IMG.T1c; }
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(base, ox, oy, s, s);
-      if (showAll) { ctx.drawImage(segCanvas, ox, oy, s, s); }
+      if (showAll) { ctx.drawImage(IMG.seg, ox, oy, s, s); }
       let label = null;
       if (p) {
         const R = Math.max(46, s * 0.19), Z = 1.7;
@@ -128,7 +96,7 @@
         ctx.fillStyle = "#000"; ctx.fillRect(p.x - R, p.y - R, 2 * R, 2 * R);
         const zx = p.x - (p.x - ox) * Z, zy = p.y - (p.y - oy) * Z;
         ctx.drawImage(base, zx, zy, s * Z, s * Z);
-        ctx.drawImage(segCanvas, zx, zy, s * Z, s * Z);
+        ctx.drawImage(IMG.seg, zx, zy, s * Z, s * Z);
         ctx.restore();
         ctx.strokeStyle = "#f2b33d"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, Math.PI * 2); ctx.stroke();
@@ -150,7 +118,7 @@
     cv.addEventListener("pointerdown", (e) => { p = pos(e); hint.classList.add("gone"); draw(); });
     cv.addEventListener("pointerleave", () => { p = null; draw(); });
     full.addEventListener("click", () => { showAll = !showAll; full.textContent = showAll ? "Hide full segmentation" : "Show full segmentation"; full.classList.toggle("on", showAll); draw(); });
-    watch(cv, draw); draw();
+    watch(cv, draw); onReady.push(draw); draw();
   })();
 
   /* =============== 2. Radiogenomics: imaging signs → molecular profile =============== */
@@ -286,18 +254,17 @@
   (function gen() {
     const cv = $("#gen-canvas"); if (!cv) return;
     const slider = $("#gen-step"), lbl = $("#gen-lbl"), play = $("#gen-play");
-    let contrast = "FLAIR", frames = {};
+    let contrast = "FLAIR";
     const STEPS = 20;
-    function frame(c, k) {
-      const key = c + k;
-      if (!frames[key]) frames[key] = toCanvas(intensity(c), Math.pow(1 - k / STEPS, 1.4));
-      return frames[key];
-    }
     function draw() {
       const f = fitCanvas(cv); if (!f) return;
       const { ctx, w, h, s, ox, oy } = f, k = +slider.value;
       ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(frame(contrast, k), ox, oy, s, s);
+      if (!IMG[contrast]) return;
+      const m = Math.pow(1 - k / STEPS, 1.4);
+      ctx.globalAlpha = 1; ctx.drawImage(getNoise(), ox, oy, s, s);
+      ctx.globalAlpha = 1 - m; ctx.drawImage(IMG[contrast], ox, oy, s, s);
+      ctx.globalAlpha = 1;
       ctx.fillStyle = "rgba(242,179,61,.9)"; ctx.font = "500 11px 'IBM Plex Mono', monospace";
       ctx.fillText(k === 0 ? "pure noise" : k === STEPS ? `synthetic ${contrast}` : `denoising ${k}/${STEPS}`, ox + 6, oy + 16);
       lbl.textContent = k === STEPS ? `Synthesized ${contrast} sequence` : `Step ${k} of ${STEPS}`;
@@ -312,6 +279,6 @@
       slider.value = 0; draw();
       timer = setInterval(() => { slider.value = +slider.value + 1; draw(); if (+slider.value >= STEPS) clearInterval(timer); }, reduced ? 0 : 110);
     });
-    watch(cv, draw); draw();
+    watch(cv, draw); onReady.push(draw); draw();
   })();
 })();
