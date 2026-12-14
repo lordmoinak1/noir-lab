@@ -248,7 +248,6 @@ main { position: relative; z-index: 2; flex: 1; width: 100%; max-width: 1160px; 
 .person h4 { font: 1.55rem/1.05 var(--display); letter-spacing: .05em; margin: .15rem 0 0; }
 .person.lead h4 { font-size: 2rem; }
 .role { font: .88rem var(--type); color: var(--paper-dim); margin: .15rem 0 .2rem; }
-.alias { font: italic .82rem var(--body); color: #77767a; margin: 0 0 .5rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .35rem; }
 .tags span { font: .68rem var(--mono); padding: .15rem .45rem; border: 1px solid var(--line); color: var(--paper-dim); }
 .open-hint { margin-top: auto; padding-top: .6rem; font: .75rem var(--mono); color: var(--paper-dim); opacity: 0; transform: translateX(-6px); transition: .3s var(--ease); }

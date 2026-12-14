@@ -207,27 +207,6 @@
     const qpt = (a, q, b, t) => [(1 - t) ** 2 * a.x + 2 * (1 - t) * t * q[0] + t * t * b.x, (1 - t) ** 2 * a.y + 2 * (1 - t) * t * q[1] + t * t * b.y];
     const glow = (px, py) => mouse.on ? Math.max(0, 1 - Math.hypot(px - mouse.x, py - mouse.y) / 260) : 0;
 
-    // spider on a silk thread from the top
-    const spider = { y: 0, t: 0 };
-    function drawSpider() {
-      const sx = W > 800 ? W * 0.9 : W * 0.88, top = 0;
-      const len = H * 0.22 + Math.sin(spider.t) * 26 + (mouse.on ? Math.max(0, 110 - Math.abs(mouse.x - sx) / 3) : 0);
-      spider.y += (len - spider.y) * 0.05; spider.t += 0.015;
-      const sy = top + spider.y;
-      x.strokeStyle = "rgba(236,235,230,.5)"; x.lineWidth = 1;
-      x.beginPath(); x.moveTo(sx, top); x.lineTo(sx, sy); x.stroke();
-      x.fillStyle = "#ecebe6";
-      x.beginPath(); x.ellipse(sx, sy + 12, 7, 10, 0, 0, Math.PI * 2); x.fill();
-      x.beginPath(); x.arc(sx, sy, 5, 0, Math.PI * 2); x.fill();
-      x.fillStyle = "#c8102e"; x.beginPath(); x.arc(sx, sy + 12, 2.6, 0, Math.PI * 2); x.fill();
-      x.strokeStyle = "#ecebe6"; x.lineWidth = 1.5;
-      const wig = Math.sin(spider.t * 6) * 2;
-      for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
-        const yy = sy + 6 + k * 4, kx = sx + s * (10 + k), ky = yy - 8 + k * 4 + wig * (k % 2 ? 1 : -1);
-        x.beginPath(); x.moveTo(sx + s * 4, yy); x.lineTo(kx, ky); x.lineTo(kx + s * 6, ky + 8 + k * 2); x.stroke();
-      }
-    }
-
     let last = 0;
     function frame(ts) {
       if (!$("#home").hidden && (hero.clientWidth !== W || Math.abs(hero.clientHeight - H) > 60)) build();
@@ -290,7 +269,6 @@
         x.fillStyle = n.e > 0.2 ? `rgba(255,80,100,${0.5 + n.e * 0.5})` : `rgba(236,235,230,${0.35 + g * 0.65})`;
         x.beginPath(); x.arc(n.x, n.y, n.r + n.e * 2.5 + g * 1.2, 0, 7); x.fill();
       }
-      drawSpider();
       if (!$("#home").hidden && !reduced) requestAnimationFrame(frame);
       else setTimeout(() => requestAnimationFrame(frame), 300);
     }
@@ -376,7 +354,6 @@
           <span class="file-no">FILE ${String(++idx).padStart(3, "0")}</span>
           <h4>${esc(fullName(p))}</h4>
           <p class="role">${esc(p.role)}</p>
-          ${p.alias ? `<p class="alias">a.k.a. “${esc(p.alias)}”</p>` : ""}
           <div class="tags">${(p.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}</div>
           <span class="open-hint">Open dossier →</span>
         </div>
@@ -395,7 +372,6 @@
           <p class="file-no">NOIR · PERSONNEL FILE</p>
           <h3>${esc(fullName(p))}</h3>
           <p class="role">${esc(p.role)}</p>
-          ${p.alias ? `<p class="alias">a.k.a. “${esc(p.alias)}”</p>` : ""}
         </div>
       </div>
       <p class="d-bio">${esc(p.bio || "")}</p>

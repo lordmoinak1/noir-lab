@@ -11,7 +11,6 @@ window.NOIR = {
    "title": "Dr.",
    "role": "Principal Investigator",
    "group": "pi",
-   "alias": "The Architect",
    "bio": "Leads NOIR in the Department of Radiology at Columbia University Irving Medical Center. Research spans radiomics, radiogenomics and AI for brain tumor imaging.",
    "tags": [
     "Neuro-oncology",
@@ -24,7 +23,6 @@ window.NOIR = {
    "name": "Moinak Bhattacharya",
    "role": "Postdoctoral Research Scientist",
    "group": "postdoc",
-   "alias": "The Weaver",
    "bio": "Builds generative and foundation models for neuro-oncology imaging, including diffusion and flow-matching approaches to MRI synthesis.",
    "tags": [
     "Generative AI",
@@ -37,7 +35,6 @@ window.NOIR = {
    "name": "Annie Singh",
    "role": "Incoming Postdoctoral Researcher",
    "group": "postdoc",
-   "alias": "The Newcomer",
    "bio": "Joining NOIR as a postdoctoral researcher. Co-author on lab work in radiogenomics and brain MRI synthesis.",
    "tags": [
     "Radiogenomics",
@@ -49,7 +46,6 @@ window.NOIR = {
    "name": "Altin Adraman",
    "role": "Visiting PhD Student",
    "group": "visiting",
-   "alias": "The Visitor",
    "bio": "Visiting PhD student with the NOIR group.",
    "tags": [
     "Medical imaging AI"
@@ -60,7 +56,6 @@ window.NOIR = {
    "name": "Changyoon Lee",
    "role": "Visiting Researcher",
    "group": "visiting",
-   "alias": "The Outsider",
    "bio": "Visiting researcher with the NOIR group.",
    "tags": [
     "Medical imaging AI"
