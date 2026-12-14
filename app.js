@@ -133,7 +133,7 @@
       }
       p.closePath();
       // cerebellum (back = left side)
-      p.ellipse(-0.55, 0.42, 0.36, 0.2, -0.15, 0, Math.PI * 2);
+      const cb = new Path2D(); cb.ellipse(-0.55, 0.42, 0.36, 0.2, -0.15, 0, Math.PI * 2); p.addPath(cb);
       // brainstem
       p.moveTo(-0.22, 0.3); p.quadraticCurveTo(-0.12, 0.7, -0.2, 0.95); p.lineTo(-0.02, 0.95);
       p.quadraticCurveTo(0.02, 0.6, 0.1, 0.32); p.closePath();
