@@ -89,30 +89,125 @@
       </div>
 
       <h2 class="section-title reveal">Research Areas</h2>
-      <div class="grid cards">
-        <article class="card reveal tilt">
-          <span class="card-no">I</span>
-          <div class="card-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M14 24c4-8 16-8 20 0M14 24c4 8 16 8 20 0"/><circle cx="24" cy="24" r="4"/></svg></div>
-          <h3>Tumor Segmentation &amp; Detection</h3>
-          <p>Deep-learning models that delineate gliomas, metastases and other CNS tumors across multi-parametric MRI.</p>
+      <p class="section-lede reveal">Try our research hands-on. These demos use synthetic, illustrative images for teaching, not patient data.</p>
+      <div class="demos">
+
+        <article class="demo reveal" id="demo-seg">
+          <header class="demo-head">
+            <span class="demo-no">I</span>
+            <div><h3>Tumor Segmentation</h3><p>Models that outline each tumor compartment on MRI, voxel by voxel.</p></div>
+          </header>
+          <div class="stage">
+            <canvas id="seg-canvas" aria-label="Synthetic brain MRI. Move the pointer over it to reveal tumor segmentation."></canvas>
+            <div class="stage-hint" id="seg-hint">Move the microscope over the tumor</div>
+            <span class="stage-tag">Synthetic T1 post-contrast</span>
+          </div>
+          <div class="demo-ctl seg-legend">
+            <span data-l="5"><i style="background:#3ddc84"></i>Edema</span>
+            <span data-l="6"><i style="background:#ffd23f"></i>Enhancing</span>
+            <span data-l="7"><i style="background:#ff4d4d"></i>Necrotic core</span>
+            <button class="demo-btn" id="seg-full">Show full segmentation</button>
+          </div>
+          <p class="demo-read" id="seg-read"></p>
         </article>
-        <article class="card reveal tilt">
-          <span class="card-no">II</span>
-          <div class="card-icon"><svg viewBox="0 0 48 48"><path d="M16 6c0 12 16 12 16 24S16 30 16 42M32 6c0 12-16 12-16 24s16 0 16 12"/><path d="M18 12h12M18 36h12M20 24h8"/></svg></div>
-          <h3>Radiomics &amp; Radiogenomics</h3>
-          <p>Linking imaging phenotypes to molecular markers — IDH, MGMT, 1p/19q — under the WHO CNS-5 classification.</p>
+
+        <article class="demo reveal" id="demo-rg">
+          <header class="demo-head">
+            <span class="demo-no">II</span>
+            <div><h3>Radiomics &amp; Radiogenomics</h3><p>Reading molecular markers from imaging signs, without a biopsy needle.</p></div>
+          </header>
+          <div class="stage rg-stage">
+            <svg viewBox="0 0 200 170" class="rg-svg" aria-label="Illustrated tumor that changes with the selected imaging signs">
+              <ellipse cx="100" cy="85" rx="78" ry="74" fill="#2a2a2a" stroke="#cfcfcf" stroke-width="5"/>
+              <ellipse cx="100" cy="85" rx="70" ry="66" fill="#6a6a6a"/>
+              <path d="M88 70 q-4 18 4 34 M112 70 q4 18 -4 34" stroke="#1a1a1a" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <g id="rg-plain" class="rg-layer"><path d="M128 52 q22 -4 26 18 q4 22 -16 30 q-22 6 -28 -14 q-6 -24 18 -34z" fill="#b9b9b9"/></g>
+              <g id="rg-mm" class="rg-layer">
+                <clipPath id="rg-left"><rect x="0" y="0" width="140" height="170"/></clipPath>
+                <clipPath id="rg-right"><rect x="140" y="0" width="60" height="170"/></clipPath>
+                <path clip-path="url(#rg-left)" d="M128 52 q22 -4 26 18 q4 22 -16 30 q-22 6 -28 -14 q-6 -24 18 -34z" fill="#f2f2f2"/>
+                <path clip-path="url(#rg-right)" d="M128 52 q22 -4 26 18 q4 22 -16 30 q-22 6 -28 -14 q-6 -24 18 -34z" fill="#3a3a3a" stroke="#f2f2f2" stroke-width="4"/>
+                <line x1="140" y1="44" x2="140" y2="108" stroke="#f2b33d" stroke-dasharray="3 3"/>
+                <text x="118" y="122" class="rg-t">T2</text><text x="144" y="122" class="rg-t">FLAIR</text>
+              </g>
+              <g id="rg-ring" class="rg-layer"><path d="M128 52 q22 -4 26 18 q4 22 -16 30 q-22 6 -28 -14 q-6 -24 18 -34z" fill="none" stroke="#ffffff" stroke-width="5"/></g>
+              <g id="rg-nec" class="rg-layer"><circle cx="138" cy="74" r="10" fill="#202020"/></g>
+              <g id="rg-calc" class="rg-layer" fill="#ffffff"><circle cx="128" cy="64" r="2.4"/><circle cx="146" cy="84" r="2"/><circle cx="134" cy="90" r="2.6"/><circle cx="148" cy="62" r="1.8"/></g>
+            </svg>
+            <div class="rg-panel">
+              <p class="rg-h">Predicted profile</p>
+              <div class="rg-row"><span>IDH mutation</span><em id="rg-idh-v"></em><div class="rg-bar"><i id="rg-idh"></i></div></div>
+              <div class="rg-row"><span>1p/19q codeletion</span><em id="rg-codel-v"></em><div class="rg-bar"><i id="rg-codel"></i></div></div>
+              <p class="rg-profile" id="rg-profile"></p>
+            </div>
+            <span class="stage-tag">Illustrative, not diagnostic</span>
+          </div>
+          <div class="demo-ctl">
+            <button class="demo-btn rg-feat" data-f="mismatch" aria-pressed="false">T2-FLAIR mismatch</button>
+            <button class="demo-btn rg-feat" data-f="ring" aria-pressed="false">Ring enhancement</button>
+            <button class="demo-btn rg-feat" data-f="necrosis" aria-pressed="false">Central necrosis</button>
+            <button class="demo-btn rg-feat" data-f="calc" aria-pressed="false">Calcification</button>
+          </div>
+          <p class="demo-read">Toggle the imaging signs you see and watch the predicted molecular profile change.</p>
         </article>
-        <article class="card reveal tilt">
-          <span class="card-no">III</span>
-          <div class="card-icon"><svg viewBox="0 0 48 48"><path d="M6 38l10-12 8 6 10-16 8 8"/><path d="M6 6v36h36"/></svg></div>
-          <h3>Treatment Response</h3>
-          <p>Separating true progression from pseudo-progression and radiation necrosis across longitudinal MRI and PET.</p>
+
+        <article class="demo reveal" id="demo-tx">
+          <header class="demo-head">
+            <span class="demo-no">III</span>
+            <div><h3>Treatment Response</h3><p>Is the tumor shrinking, or just looking different? Treat it and find out.</p></div>
+          </header>
+          <div class="stage tx-stage">
+            <svg viewBox="0 0 336 200" id="tx-svg" aria-label="Cartoon tumor inside a brain that shrinks with treatment">
+              <path d="M60 110 C40 60 90 20 150 26 C200 10 270 30 290 80 C310 120 290 170 230 176 C190 190 130 186 96 170 C70 160 66 140 60 110Z" fill="#3b0d10" stroke="#e0bfa0" stroke-width="2" opacity=".9"/>
+              <path d="M110 60 q20 10 10 30 M200 50 q-10 20 10 32 M150 130 q20 -10 40 4 M240 110 q-16 6 -10 26 M95 120 q16 -4 22 10" stroke="#e0bfa0" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <g id="tx-halo"><circle r="46" fill="#3ddc84" fill-opacity=".16" stroke="#3ddc84" stroke-opacity=".35" stroke-dasharray="4 4"/></g>
+              <g id="tx-tumor">
+                <path d="M-30 -6 C-34 -26 -12 -36 4 -32 C24 -30 36 -14 32 4 C30 24 12 34 -6 32 C-26 30 -28 14 -30 -6Z" fill="#ff6b5a" stroke="#ffd23f" stroke-width="3"/>
+                <circle cx="-10" cy="-4" r="4.5" fill="#2a0507"/><circle cx="10" cy="-4" r="4.5" fill="#2a0507"/>
+                <circle cx="-9" cy="-5.5" r="1.4" fill="#fff"/><circle cx="11" cy="-5.5" r="1.4" fill="#fff"/>
+                <path id="tx-brows" d="M-16 -11 L-6 -12 M16 -11 L6 -12" stroke="#2a0507" stroke-width="2.4" stroke-linecap="round"/>
+                <path id="tx-mouth" d="M-11 12 Q0 18 11 12" stroke="#2a0507" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              </g>
+              <g id="tx-fx"></g>
+            </svg>
+            <div class="tx-meter">
+              <span class="rano sd" id="tx-rano">Stable disease</span>
+              <div class="tx-bar"><i id="tx-size"></i></div>
+              <span class="tx-pct">Area vs baseline <b id="tx-pct">0%</b></span>
+            </div>
+          </div>
+          <div class="demo-ctl">
+            <button class="demo-btn tx-btn" data-t="surgery" id="tx-surgery">Surgery</button>
+            <button class="demo-btn tx-btn" data-t="rt">Radiotherapy</button>
+            <button class="demo-btn tx-btn" data-t="tmz">Temozolomide</button>
+            <button class="demo-btn tx-btn" data-t="bev">Bevacizumab</button>
+            <button class="demo-btn tx-btn" data-t="immuno">Immunotherapy</button>
+            <button class="demo-btn tx-btn" data-t="ttf">TTFields</button>
+            <button class="demo-btn ghost" id="tx-reset">Reset</button>
+          </div>
+          <ul class="tx-log" id="tx-log" aria-live="polite"></ul>
         </article>
-        <article class="card reveal tilt">
-          <span class="card-no">IV</span>
-          <div class="card-icon"><svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="2"/><path d="M8 20h32M20 8v32"/><circle cx="30" cy="30" r="4"/></svg></div>
-          <h3>Generative &amp; Foundation Models</h3>
-          <p>Diffusion and flow-matching models for MRI synthesis, digital twins, and robust neuro-oncology foundation models.</p>
+
+        <article class="demo reveal" id="demo-gen">
+          <header class="demo-head">
+            <span class="demo-no">IV</span>
+            <div><h3>Generative &amp; Foundation Models</h3><p>Diffusion models that synthesize a missing MRI sequence from noise.</p></div>
+          </header>
+          <div class="stage">
+            <canvas id="gen-canvas" aria-label="Synthetic MRI emerging from noise as denoising steps increase"></canvas>
+            <span class="stage-tag" id="gen-lbl"></span>
+          </div>
+          <div class="demo-ctl">
+            <label class="gen-slider"><span>Denoising</span><input type="range" id="gen-step" min="0" max="20" value="0" aria-label="Denoising step"></label>
+            <button class="demo-btn" id="gen-play">▶ Run diffusion</button>
+          </div>
+          <div class="demo-ctl">
+            <span class="ctl-label">Target sequence</span>
+            <button class="demo-btn gen-c" data-c="T1c">T1 post-contrast</button>
+            <button class="demo-btn gen-c" data-c="T2">T2</button>
+            <button class="demo-btn gen-c on" data-c="FLAIR">FLAIR</button>
+          </div>
+          <p class="demo-read">Drag the slider or run the model: noise is denoised step by step into an anatomically consistent scan.</p>
         </article>
       </div>
 
@@ -195,5 +290,6 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="demos.js"></script>
 </body>
 </html>
