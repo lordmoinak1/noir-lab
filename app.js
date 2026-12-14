@@ -215,8 +215,8 @@
 
       // faint cortical outline + sulci
       x.save(); x.translate(bx, by); x.scale(S, S);
-      x.lineWidth = 1.2 / S; x.strokeStyle = "rgba(236,235,230,.2)"; x.stroke(shape);
-      x.strokeStyle = "rgba(236,235,230,.1)";
+      x.lineWidth = 1.2 / S; x.strokeStyle = "rgba(242,205,140,.2)"; x.stroke(shape);
+      x.strokeStyle = "rgba(242,205,140,.1)";
       [[-0.1, -0.7, 0.05, -0.2, 0.0, 0.25], [0.35, -0.6, 0.3, -0.25, 0.45, 0.05], [-0.5, -0.5, -0.45, -0.1, -0.6, 0.15], [0.7, -0.3, 0.5, 0.0, 0.75, 0.2], [-0.8, -0.1, -0.5, 0.05, -0.25, 0.2]]
         .forEach(([a, b, c2, d, e, f]) => { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(c2, d, e, f); x.stroke(); });
       x.restore();
@@ -235,28 +235,28 @@
       x.lineWidth = 1;
       for (const f of fibers) {
         const q = ctrl(f);
-        x.strokeStyle = `rgba(236,235,230,${0.05 + glow(q[0], q[1]) * 0.2})`;
+        x.strokeStyle = `rgba(242,205,140,${0.05 + glow(q[0], q[1]) * 0.2})`;
         x.beginPath(); x.moveTo(f.a.x, f.a.y); x.quadraticCurveTo(q[0], q[1], f.b.x, f.b.y); x.stroke();
       }
       // local axons
       for (const e of edges) {
         const q = ctrl(e), act = Math.max(e.a.e, e.b.e);
         const g = 0.11 + glow(q[0], q[1]) * 0.5 + act * 0.5;
-        x.strokeStyle = act > 0.15 ? `rgba(255,${Math.round(230 - act * 200)},${Math.round(230 - act * 200)},${g})` : `rgba(236,235,230,${g})`;
+        x.strokeStyle = act > 0.15 ? `rgba(${Math.round(240 - act * 100)},${Math.round(225 + act * 5)},255,${g})` : `rgba(242,205,140,${g})`;
         x.lineWidth = 0.8 + act * 1.2;
         x.beginPath(); x.moveTo(e.a.x, e.a.y); x.quadraticCurveTo(q[0], q[1], e.b.x, e.b.y); x.stroke();
       }
       // spontaneous activity
       if (!reduced && ts - last > 650 && nodes.length) { last = ts; fire(nodes[(Math.random() * nodes.length) | 0], 3); }
       // travelling action potentials
-      x.fillStyle = "#ff2d4b";
+      x.fillStyle = "#c9f3ff";
       pulses = pulses.filter((p) => {
         p.t += p.v;
         const e = edges.find((k) => (k.a === p.from && k.b === p.to) || (k.b === p.from && k.a === p.to));
         if (!e) return false;
         const fwd = e.a === p.from, q = ctrl(e);
         const [px, py] = qpt(e.a, q, e.b, fwd ? p.t : 1 - p.t);
-        x.shadowColor = "#c8102e"; x.shadowBlur = 10;
+        x.shadowColor = "#5fd8ff"; x.shadowBlur = 12;
         x.beginPath(); x.arc(px, py, 2.2, 0, 7); x.fill();
         x.shadowBlur = 0;
         if (p.t >= 1) { if (p.to.e < 0.5) fire(p.to, p.depth); else p.to.e = 1; return false; }
@@ -266,7 +266,7 @@
       // neuron somata
       for (const n of nodes) {
         const g = glow(n.x, n.y);
-        x.fillStyle = n.e > 0.2 ? `rgba(255,80,100,${0.5 + n.e * 0.5})` : `rgba(236,235,230,${0.35 + g * 0.65})`;
+        x.fillStyle = n.e > 0.2 ? `rgba(143,227,255,${0.55 + n.e * 0.45})` : `rgba(242,205,140,${0.35 + g * 0.65})`;
         x.beginPath(); x.arc(n.x, n.y, n.r + n.e * 2.5 + g * 1.2, 0, 7); x.fill();
       }
       if (!$("#home").hidden && !reduced) requestAnimationFrame(frame);
